@@ -32,6 +32,8 @@ const SAMPLE_VIDEOS = {
   3:['0guEfKGl2h8','0guEfKGl2h8','Hu8IHk_JGa8','Hu8IHk_JGa8','0guEfKGl2h8','0guEfKGl2h8','Hu8IHk_JGa8','0guEfKGl2h8','Hu8IHk_JGa8','Hu8IHk_JGa8','Hu8IHk_JGa8','Hu8IHk_JGa8'],
   4:['hgW-iH86k2U','n2tK22GoEug','Mw26bATNcaA','cR3mSX9C8qU','cR3mSX9C8qU','Mw26bATNcaA','Mw26bATNcaA','hgW-iH86k2U','hgW-iH86k2U','n2tK22GoEug','n2tK22GoEug','Mw26bATNcaA'],
 };
+const PUBLIC_ORIGIN = 'https://enjoy-ai-campus.vercel.app';
+const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
 const BANK = {
   3: [
     ['데이터의 행과 열','DataFrame에서 한 명의 고객이 보통 차지하는 단위는?','행','열','파일','레이블'],
@@ -473,8 +475,12 @@ function showNext(draft) {
 }
 function youtubeCommand(func,args=[]) {
   if (!video?.frame) return;
+  if (video.relay) {
+    video.frame.contentWindow?.postMessage({type:'enjoy-screen-control',func},PUBLIC_ORIGIN);
+    return;
+  }
   if (video.ready) {video.api[func](...args);return;}
-  video.frame.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),'https://www.youtube-nocookie.com');
+  video.frame.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),YOUTUBE_ORIGIN);
 }
 function loadYouTubeAPI() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -487,17 +493,32 @@ function loadYouTubeAPI() {
   });
   return youtubeAPI;
 }
-function makePlayer() {
-  const current=video;
+function youtubeFrame(id,muted) {
   const frame=document.createElement('iframe');
   frame.title='EnJoy AI 관련 YouTube 강의';
   frame.allow='autoplay; encrypted-media; picture-in-picture';
   frame.referrerPolicy='strict-origin-when-cross-origin';
   frame.tabIndex=-1;
-  const params=new URLSearchParams({autoplay:'1',mute:video.muted?'1':'0',playsinline:'1',enablejsapi:'1',controls:'0',rel:'0'});
-  if (location.protocol==='https:' || location.protocol==='http:') params.set('origin',location.origin);
-  frame.src=`https://www.youtube-nocookie.com/embed/${video.id}?${params}`;
-  frame.addEventListener('load',()=>frame.contentWindow?.postMessage(JSON.stringify({event:'listening',id:'enjoy-room-player'}),'https://www.youtube-nocookie.com'));
+  const params=new URLSearchParams({autoplay:'1',mute:muted?'1':'0',playsinline:'1',enablejsapi:'1',controls:'0',rel:'0',origin:location.origin});
+  frame.src=`${YOUTUBE_ORIGIN}/embed/${id}?${params}`;
+  return frame;
+}
+function makePlayer() {
+  const current=video;
+  current.relay=location.protocol==='file:';
+  if (current.relay) {
+    // YouTube requires an HTTP(S) referrer. The same published HTML supplies it in player mode.
+    const frame=document.createElement('iframe');
+    frame.title='EnJoy AI 관련 YouTube 강의';frame.allow='autoplay; encrypted-media; picture-in-picture';frame.tabIndex=-1;
+    frame.src=`${PUBLIC_ORIGIN}/?screen=${current.id}&mute=${current.muted?'1':'0'}`;
+    frame.addEventListener('load',()=>{
+      if(video===current && current.frame===frame) youtubeCommand(current.muted?'mute':'unMute');
+    });
+    $('projection').replaceChildren(frame);current.frame=frame;
+    return;
+  }
+  const frame=youtubeFrame(current.id,current.muted);
+  frame.addEventListener('load',()=>frame.contentWindow?.postMessage(JSON.stringify({event:'listening',id:'enjoy-room-player'}),YOUTUBE_ORIGIN));
   $('projection').replaceChildren(frame);current.frame=frame;current.ready=false;
   loadYouTubeAPI().then((YT)=>{
     if(!YT || video!==current || current.frame!==frame) return;
@@ -514,6 +535,38 @@ function makePlayer() {
     }});
   });
 }
+function openScreenPlayer(id) {
+  let muted=query.get('mute')!=='0', api, ready=false;
+  const frame=youtubeFrame(id,muted);
+  frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
+  document.body.replaceChildren(frame);
+  const report=(data)=>parent.postMessage({type:'enjoy-screen-status',...data},'*');
+  window.addEventListener('message',(event)=>{
+    if(event.source!==parent || event.origin!=='null' || event.data?.type!=='enjoy-screen-control') return;
+    switch(event.data.func) {
+      case 'mute': muted=true; if(ready) api.mute(); break;
+      case 'unMute': muted=false; if(ready) api.unMute(); break;
+      case 'playVideo': if(ready) api.playVideo(); break;
+    }
+  });
+  loadYouTubeAPI().then((YT)=>{
+    if(!YT) {report({error:true});return;}
+    api=new YT.Player(frame,{events:{
+      onReady(event) {
+        ready=true;
+        if(muted) event.target.mute();else event.target.unMute();
+        event.target.playVideo();
+      },
+      onStateChange(event) {report({state:event.data});},
+      onError() {report({error:true});},
+    }});
+  });
+}
+window.addEventListener('message',(event)=>{
+  if(event.origin!==PUBLIC_ORIGIN || !video?.relay || !video.frame || event.source!==video.frame.contentWindow || event.data?.type!=='enjoy-screen-status') return;
+  if(event.data.error) guide('스크린 재생이 제한된 영상입니다. YouTube에서 열어 보세요.');
+  else if(event.data.state===1) guide('앞의 스크린에서 관련 공개 강의를 재생합니다.');
+});
 function startVideo(id) {
   stopVideo();
   video={id,muted:true,frame:null};
@@ -669,8 +722,9 @@ async function init() {
     console.error('EnJoy AI 초기화 실패',error);
   }
 }
-updateHUD();
-init();
+const screenId=query.get('screen');
+if(window.parent!==window && Object.values(SAMPLE_VIDEOS).some(ids=>ids.includes(screenId))) openScreenPlayer(screenId);
+else {updateHUD();init();}
 </script>
 </body>
 </html>
