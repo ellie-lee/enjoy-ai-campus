@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071b1e">
+<meta name="description" content="엘리베이터로 교실을 찾아가 문제를 풀고 해설을 보는 EnJoy AI 3D 학습관">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2394f3c9'/%3E%3Cpath d='M31 8l6 17 18 7-18 6-6 18-7-18-17-6 17-7z' fill='%230b2727'/%3E%3C/svg%3E">
+<title>EnJoy AI | 3D 학습관</title>
+<style>
+:root{color-scheme:dark;--ink:#07191b;--panel:#0b2224;--mint:#a3f4cf;--white:#edfaf3;--muted:#abc3bf;--line:#ffffff26;--edge:clamp(16px,3.1vw,52px);font-family:Inter,"Pretendard","Malgun Gothic",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--white);overflow:hidden}button,a,input{font:inherit}button,.button{border:1px solid var(--line);border-radius:10px;background:#153234;color:var(--white);padding:12px 15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650}button:hover:not(:disabled),.button:hover{border-color:var(--mint);filter:brightness(1.13)}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:4px}.primary{background:var(--mint);color:#072a24;border-color:transparent}.ghost{background:transparent}a{color:var(--mint)}[hidden]{display:none!important}#stage,#shade,#projection{position:fixed;inset:0}#stage{background:radial-gradient(ellipse at 68% 40%,#34514c,#0e2426 50%,#081b1d);touch-action:none;cursor:grab}#stage:active{cursor:grabbing}#stage canvas{display:block;width:100%;height:100%;outline:0}#projection{pointer-events:none;overflow:hidden}#projection iframe{position:absolute;top:0;left:0;width:640px;height:360px;border:0;transform-origin:0 0;background:#000}#shade{pointer-events:none;background:linear-gradient(0deg,#061619b8,transparent 24%,transparent 82%,#06161999)}body:has(#welcome:not([hidden])) #shade{background:linear-gradient(90deg,#081d20fa 0%,#081d20ed 24%,#081d2075 53%,transparent 86%),linear-gradient(0deg,#07191bc9,transparent 35%)}header{position:fixed;z-index:3;top:0;left:0;right:0;padding:20px var(--edge);display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff22;background:#0a2022cc;backdrop-filter:blur(12px)}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.045em;font-size:1.18rem;white-space:nowrap}.brand small{font-size:.78rem;font-weight:550;color:var(--muted);letter-spacing:0;border-left:1px solid var(--line);padding-left:12px;margin-left:3px}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--mint);color:#123c33;font-size:1.4rem}.headerItems{display:flex;align-items:center;gap:9px}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#112a2be8;padding:8px 11px;border-radius:999px;font-size:.8rem;white-space:nowrap}.pill i{background:var(--mint);width:7px;height:7px;border-radius:50%;box-shadow:0 0 12px #80f4b8}.headerItems button{padding:8px 11px;font-size:.8rem}#welcome{position:fixed;z-index:2;top:48%;transform:translateY(-46%);left:var(--edge);width:min(565px,calc(100vw - 2 * var(--edge)))}.kicker{display:inline-flex;align-items:center;gap:9px;color:var(--mint);font-size:.78rem;letter-spacing:.13em;font-weight:750}.kicker::before{content:"";height:1px;width:26px;background:currentColor}h1{font-size:clamp(2.7rem,6.1vw,6.1rem);line-height:1.07;letter-spacing:-.095em;margin:20px 0 18px;font-weight:850}h1 span{color:var(--mint)}.lead{color:#c0d5d1;line-height:1.65;font-size:clamp(.98rem,1.5vw,1.19rem);max-width:380px;word-break:keep-all}.welcomeActions{display:flex;gap:11px;flex-wrap:wrap;margin-top:29px}.welcomeActions button{padding:14px 20px}#loading{min-height:25px;color:var(--muted);font-size:.85rem;margin-top:13px}#floorCard{position:fixed;z-index:2;right:var(--edge);bottom:79px;width:229px;background:#0b2425e8;border:1px solid var(--line);border-radius:15px;padding:13px 14px;backdrop-filter:blur(12px)}#floorCard h2{font-size:.78rem;font-weight:750;letter-spacing:.09em;margin:0 0 7px;color:var(--muted)}.floorRow{display:grid;grid-template-columns:27px 1fr auto;align-items:center;gap:6px;font-size:.83rem;padding:5px 2px;color:#b5ceca}.floorRow strong{color:var(--mint)}.floorRow small{font-size:.72rem;color:var(--muted)}.floorRow.current{background:#9af4c51b;border-radius:5px}.floorRow.locked{opacity:.59}footer{position:fixed;z-index:3;bottom:0;left:0;right:0;padding:12px var(--edge);border-top:1px solid #ffffff24;background:#081e20e8;display:flex;justify-content:space-between;gap:9px;align-items:center}#keys{display:flex;align-items:center;gap:15px;font-size:.76rem;color:#bed1ce;flex-wrap:wrap}kbd{display:inline-grid;place-items:center;min-width:23px;height:22px;padding:0 5px;border:1px solid #ffffff39;border-radius:5px;background:#143234;font:700 .72rem ui-monospace,monospace;color:#e3f2ea}#renderer{font:700 .72rem ui-monospace,monospace;color:var(--mint);white-space:nowrap}#reticle{position:fixed;left:50%;top:50%;width:10px;height:10px;border:1px solid #ffffffba;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}#prompt{position:fixed;z-index:2;bottom:90px;left:50%;transform:translateX(-50%);text-align:center;background:#10282bed;border-color:#a3f4cf72;white-space:nowrap}#guide{position:fixed;z-index:2;top:90px;left:var(--edge);border-left:2px solid var(--mint);background:#10292be8;border-radius:0 9px 9px 0;padding:10px 13px;max-width:65vw;line-height:1.45;color:#e0f1ea;font-size:.88rem}#toast{position:fixed;z-index:8;top:85px;left:50%;transform:translateX(-50%);background:#133538;border:1px solid #a3f4cf88;padding:10px 15px;border-radius:10px;max-width:90vw;width:max-content;font-size:.85rem}#videoControls{position:fixed;z-index:3;bottom:87px;left:var(--edge);display:flex;flex-wrap:wrap;max-width:calc(100vw - 2 * var(--edge));gap:6px;padding:7px;background:#0b2326eb;border:1px solid var(--line);border-radius:12px}#videoControls button,#videoControls a{font-size:.77rem;padding:8px 10px}body:has(#videoControls:not([hidden])) #prompt{bottom:150px}dialog{width:min(620px,calc(100vw - 26px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #90c9b748;border-radius:18px;background:#0e2528;color:var(--white);padding:0;box-shadow:0 22px 110px #0009}dialog::backdrop{background:#030e11b8;backdrop-filter:blur(7px)}.dialogInner{padding:clamp(17px,4vw,32px)}.dialogTop{display:flex;align-items:center;justify-content:space-between;gap:12px}.close{font-size:1.1rem;padding:5px 10px;background:transparent}.eyebrow{color:var(--mint);font-size:.76rem;font-weight:700;letter-spacing:.12em}dialog h2{font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.05em;margin:.55em 0 .28em}dialog p{color:var(--muted);line-height:1.55;margin:.55em 0 1em;word-break:keep-all}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:19px}.liftList{display:grid;gap:7px;margin-top:19px}.liftRow{display:grid;grid-template-columns:44px 1fr auto;justify-content:stretch;text-align:left}.liftRow[aria-current=true]{border-color:var(--mint)}.liftRow b{color:var(--mint)}.liftRow small{color:var(--muted)}.creditBox,.score{background:#163739;border:1px solid var(--line);padding:15px;border-radius:10px}.score strong{font-size:2.05rem;color:var(--mint);margin-right:8px}.quizGrid{display:grid;gap:13px;margin-top:16px}.question{padding:13px 15px;border:1px solid var(--line);border-radius:10px;min-width:0;margin:0}.question legend{padding:0 6px;font-weight:700;line-height:1.45}.question label{display:flex;align-items:baseline;gap:8px;padding:6px 0;color:#d5e9e2}.question input{accent-color:#a3f4cf}.review{margin-top:14px}.review li{margin:.5em 0;color:var(--muted);line-height:1.5}.review summary{cursor:pointer;color:var(--mint)}#email{display:block;width:100%;margin:10px 0;padding:12px;background:#132f31;border:1px solid var(--line);color:var(--white);border-radius:9px}.touchKeys{display:none}.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:800px){#floorCard{width:167px;padding:9px;bottom:64px}.floorRow{grid-template-columns:24px 1fr}.floorRow small{display:none}body:has(#prompt:not([hidden])) #floorCard{display:none}header{padding-top:12px;padding-bottom:12px}#guide{top:70px}}@media (max-width:600px){.brand small,#keys span:nth-child(2),#keys span:nth-child(3){display:none}.headerItems{gap:5px}.headerItems button,.pill{padding:7px;font-size:.72rem}#welcome{top:43%}#floorCard{bottom:62px}body:has(#welcome:not([hidden])) #floorCard{display:none}#prompt{bottom:66px}footer{padding-top:9px;padding-bottom:9px}#keys{gap:8px}}@media (pointer:coarse){body:not(:has(#welcome:not([hidden]))) .touchKeys{position:fixed;z-index:3;left:var(--edge);bottom:63px;display:grid;grid-template-columns:repeat(3,40px);gap:4px}body:not(:has(#welcome:not([hidden]))) #floorCard{display:none}.touchKeys button{padding:7px;touch-action:none}.touchKeys button:first-child{grid-column:2}.touchKeys button:nth-child(2){grid-column:1}#prompt{left:auto;right:var(--edge);transform:none;max-width:52vw;white-space:normal}#videoControls{bottom:158px}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="EnJoy AI 3D 학습관"></div><div id="projection" hidden></div><div id="shade"></div>
+<header><div class="brand"><span class="mark" aria-hidden="true">✦</span>EnJoy AI <small>3D 학습관</small></div><div class="headerItems"><span class="pill" id="balance" hidden></span><span class="pill" id="location"><i></i> 1F 로비</span><button id="help" type="button">조작 안내</button></div></header>
+<main id="welcome"><div class="kicker">ENJOY AI CAMPUS</div><h1>걸어서 만나는<br><span>AI 학습관.</span></h1><p class="lead">엘리베이터를 타고 교실로 올라가세요. 책상에서 문제를 고르고, 교실 스크린으로 해설을 볼 수 있어요.</p><div class="welcomeActions"><button class="primary" id="enter" disabled>EnJoy AI에 입장하기 <span aria-hidden="true">↗</span></button><button class="ghost" id="welcomeHelp">층별 안내</button></div><p id="loading" role="status">3D 학습관을 불러오는 중입니다.</p></main>
+<section id="floorCard" aria-label="층별 안내"><h2>층별 안내</h2><div id="floorRows"></div></section>
+<div id="guide" aria-live="polite" hidden></div><div id="reticle" hidden></div><button type="button" id="prompt" hidden></button><div id="toast" role="status" hidden></div>
+<div class="touchKeys" aria-label="이동"><button data-key="KeyW" aria-label="앞으로">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="뒤로">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div>
+<section id="videoControls" aria-label="강의 영상 조작" hidden><button id="videoPlay">재생</button><button id="videoSound" aria-pressed="false">소리 켜기</button><button id="videoStop">중지</button><a id="videoExternal" class="button ghost" target="_blank" rel="noopener">YouTube에서 열기</a></section>
+<footer><div id="keys"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 이동</span><span><kbd>Shift</kbd> 달리기</span><span>드래그 둘러보기</span><span><kbd>E</kbd> 입장·엘리베이터</span><span><kbd>R</kbd> 문제 선택</span></div><div id="renderer" role="status">3D 초기화</div></footer>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogInner"><div class="dialogTop"><span class="eyebrow" id="dialogLabel"></span><button id="close" class="close" aria-label="닫기">×</button></div><h2 id="dialogTitle"></h2><div id="dialogBody"></div></div></dialog>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+const modal = $('dialog');
+const floors = [null, '로비', 'Junior', 'Basic', 'Associate', 'Professional'];
+const available = new Set([1, 3, 4]);
+const SAMPLE_VIDEOS = {
+  3:['0guEfKGl2h8','0guEfKGl2h8','Hu8IHk_JGa8','Hu8IHk_JGa8','0guEfKGl2h8','0guEfKGl2h8','Hu8IHk_JGa8','0guEfKGl2h8','Hu8IHk_JGa8','Hu8IHk_JGa8','Hu8IHk_JGa8','Hu8IHk_JGa8'],
+  4:['hgW-iH86k2U','n2tK22GoEug','Mw26bATNcaA','cR3mSX9C8qU','cR3mSX9C8qU','Mw26bATNcaA','Mw26bATNcaA','hgW-iH86k2U','hgW-iH86k2U','n2tK22GoEug','n2tK22GoEug','Mw26bATNcaA'],
+};
+const BANK = {
+  3: [
+    ['데이터의 행과 열','DataFrame에서 한 명의 고객이 보통 차지하는 단위는?','행','열','파일','레이블'],
+    ['데이터 미리 보기','판다스에서 처음 5행을 확인하는 메서드는?','head()','tail()','sum()','drop()'],
+    ['자료형 구분','숫자 42를 소수점 없이 저장하는 자료형은?','정수','문자열','불리언','리스트'],
+    ['결측값 확인','판다스에서 결측값 여부를 확인하는 메서드는?','isna()','sort_values()','to_csv()','rename()'],
+    ['열 선택','df에서 age 열 하나를 고르는 표현은?','df["age"]','df.age()','df("age")','df[[0,1]]'],
+    ['행 필터링','age가 20 이상인 행을 고르는 조건은?','df["age"] >= 20','df["age"] < 20','df["age"] == 0','df["age"] != 20'],
+    ['평균과 중앙값','값 1, 3, 20의 중앙값은?','3','8','1','20'],
+    ['오름차순 정렬','값 8, 2, 5를 오름차순으로 정렬하면?','2, 5, 8','8, 5, 2','5, 2, 8','2, 8, 5'],
+    ['범주별 집계','지역별로 매출 합계를 구할 때 쓰는 연산은?','그룹별 합계','전체 행 무작위 섞기','열 이름 변경','결측값 찾기'],
+    ['빈도 구하기','범주형 Series의 값별 개수를 구하는 메서드는?','value_counts()','mean()','dropna()','astype()'],
+    ['CSV 읽기','판다스로 CSV 파일을 읽는 함수는?','pd.read_csv()','pd.to_csv()','pd.read_excel()','pd.open()'],
+    ['중복 행 점검','완전히 중복된 행을 제거하는 메서드는?','drop_duplicates()','dropna()','describe()','transpose()'],
+  ],
+  4: [
+    ['훈련·검증·테스트','테스트 세트의 주된 용도는?','모델 선택을 끝낸 뒤 일반화 성능 평가','매 반복에서 모델 가중치 학습','누락된 훈련 레이블 복원','특성 이름 정리'],
+    ['데이터 누수','표준화 통계량은 어디에서 학습해야 할까?','훈련 데이터','테스트 데이터','훈련과 테스트 전체','테스트와 운영 데이터'],
+    ['분류 정확도','10건 중 8건을 맞혔을 때 정확도는?','80%','8%','20%','100%'],
+    ['정밀도','양성으로 예측한 10건 중 6건이 실제 양성이다. 정밀도는?','60%','40%','10%','100%'],
+    ['재현율','실제 양성 8건 중 6건을 찾아냈다. 재현율은?','75%','25%','60%','80%'],
+    ['클래스 불균형','양성이 1%인 문제에서 양성을 얼마나 찾았는지 직접 알려 주는 지표는?','양성 클래스 재현율','전체 정확도','음성 표본 수','훈련 시간'],
+    ['회귀 오차','실제값 5, 9와 예측값 3, 10의 MAE는?','1.5','0.5','2.5','3'],
+    ['과적합','훈련 성능은 높고 검증 성능은 낮다. 먼저 의심할 현상은?','과적합','레이블 수 증가','파일 압축','검증 성능 개선'],
+    ['교차 검증','5겹 교차 검증에서 각 폴드는 검증용으로 몇 번 쓰이나?','1번','2번','4번','5번'],
+    ['범주 인코딩','순서가 없는 색상 범주를 이진 열로 펼치는 방식은?','원-핫 인코딩','표준화','회귀','평균 대체'],
+    ['결측값 대체','심한 이상치가 있는 수치 열에서 평균보다 덜 민감한 대체값은?','중앙값','최댓값','범위','분산'],
+    ['의사결정 임계값','같은 분류 점수에서 양성 임계값을 낮추면 보통 무엇이 늘어나는가?','양성으로 예측하는 건수','전체 표본 수','학습 특성 수','정답 레이블 수'],
+  ],
+};
+let T, R, renderer, scene, camera, world, controller, body, player, doors, monitorCorners, screenMaterial, renderName;
+let floor = 1, room = 'floor', entered = false, yaw = 0, pitch = 0, exiting = false, selected, result, video, nearby;
+let problemDesks = [], lastFrame = 0, youtubeAPI;
+const keys = new Set();
+const papers = [];
+const query = new URLSearchParams(location.search);
+const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/';
+let wallet = {credits:24, owned:[]};
+try {
+  const saved = JSON.parse(localStorage.getItem('enjoy-ai-wallet-v1'));
+  if (saved && Number.isInteger(saved.credits) && saved.credits >= 0 && Array.isArray(saved.owned)) wallet = saved;
+} catch { /* Storage can be disabled by the browser. */ }
+
+function updateHUD() {
+  $('location').innerHTML = `<i></i> ${room === 'lift' ? '엘리베이터 · ' : ''}${floor}F ${floors[floor]}`;
+  $('balance').textContent = `${wallet.credits} 크레딧`;
+  $('floorRows').innerHTML = [5,4,3,2,1].map((n) => `<div class="floorRow ${n === floor ? 'current' : ''} ${available.has(n) ? '' : 'locked'}"><strong>${n}F</strong><span>${floors[n]}</span><small>${n === floor ? '현재 층' : available.has(n) ? '입장 가능' : '준비 중'}</small></div>`).join('');
+}
+function guide(message) {
+  if ($('guide').textContent!==message) $('guide').textContent=message;
+  $('guide').hidden=!message;
+}
+let toastTimer;
+function toast(message) {
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').hidden = true, 4200);
+}
+function openDialog(label,title,html) {
+  keys.clear();
+  $('dialogLabel').textContent = label;
+  $('dialogTitle').textContent = title;
+  $('dialogBody').innerHTML = html;
+  if (!modal.open) modal.showModal();
+  $('close').focus();
+}
+function showHelp() {
+  openDialog('CAMPUS MAP','층별 안내와 조작법',`<p>1층 로비에서 정면 엘리베이터로 이동하세요. Basic은 3층, Associate는 4층에 있습니다.</p><div class="liftList">${[1,2,3,4,5].map(n=>`<div class="creditBox">${n}F &nbsp; ${floors[n]} ${available.has(n) ? '' : '· 준비 중'}</div>`).join('')}</div><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 로 걷고 <kbd>Shift</kbd> 로 달립니다. 화면을 드래그해 둘러보고, 가까이에서 <kbd>E</kbd> 로 엘리베이터·방을 이용하거나 <kbd>R</kbd> 로 문제를 선택하세요.</p>`);
+}
+$('help').onclick = $('welcomeHelp').onclick = showHelp;
+$('close').onclick = () => modal.close();
+
+function randomGenerator(seed) {
+  return () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
+}
+function surface(kind, repeatX, repeatY) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const ctx = c.getContext('2d'); const rand = randomGenerator(41);
+  const bases = {carpet:[42,53,54], fabric:[38,58,55], stone:[83,97,91], wood:[102,79,58], plaster:[109,131,120]};
+  const base = bases[kind], img = ctx.createImageData(256,256);
+  for (let y=0; y<256; y++) for (let x=0; x<256; x++) {
+    const i = 4*(y*256+x);
+    const weave = kind==='fabric' || kind==='carpet' ? (x%3 === 0 ? -9 : 3) + (y%3 === 0 ? 6 : 0) : 0;
+    const grain = kind==='wood' ? (Math.sin(x*.32+Math.sin(y*.04)*1.6)+Math.cos(x*.13+y*.014))*11 : 0;
+    const veins = kind==='stone' ? Math.sin(y*.04+x*.035+Math.sin(x*.023)*1.9)*7 : 0;
+    const noise = (rand()-.5)*(kind==='plaster'?17:31);
+    for (let ch=0; ch<3; ch++) img.data[i+ch]=base[ch]+weave+grain+veins+noise;
+    img.data[i+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  const tex = new T.CanvasTexture(c);
+  tex.colorSpace=T.SRGBColorSpace; tex.wrapS=tex.wrapT=T.RepeatWrapping; tex.repeat.set(repeatX,repeatY);
+  tex.anisotropy=4;
+  return tex;
+}
+function palette() {
+  const paint = (color,options={})=>new T.MeshStandardMaterial({color,roughness:.82,...options});
+  const texture = (kind,x,y)=>paint(0xffffff,{map:surface(kind,x,y)});
+  return {paint, carpet:texture('carpet',11,10), cloth:texture('fabric',2,2), stone:texture('stone',4,4),
+    panel:texture('wood',2,1), plaster:texture('plaster',4,2), metal:paint(0x26383b,{metalness:.52,roughness:.36}),
+    wall:paint(0x244043), shadow:paint(0x0c2126), brass:paint(0x9e7954,{metalness:.4}), paper:paint(0xdfefe6),
+    led:new T.MeshBasicMaterial({color:0x9ff8cb}), warm:new T.MeshBasicMaterial({color:0xffd598})};
+}
+let mat, glowMap;
+const geometry = new Map();
+function box(w,h,d,x,y,z,material,parent=scene) {
+  const id = [w,h,d].join(':');
+  if (!geometry.has(id)) geometry.set(id,new T.BoxGeometry(w,h,d));
+  const mesh = new T.Mesh(geometry.get(id),material);
+  mesh.position.set(x,y,z); parent.add(mesh);
+  return mesh;
+}
+function obstacle(w,h,d,x,y,z) {
+  world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(x,y,z));
+}
+function solid(w,h,d,x,y,z,material) {
+  obstacle(w,h,d,x,y,z);
+  return box(w,h,d,x,y,z,material);
+}
+function plaque(lines,w,h,x,y,z,options={}) {
+  const c = document.createElement('canvas'); c.width=1024; c.height=Math.round(1024*h/w);
+  const g=c.getContext('2d');
+  if (options.background) {g.fillStyle=options.background;g.fillRect(0,0,c.width,c.height);}
+  g.textAlign='center';g.textBaseline='middle';
+  lines.forEach((line,i)=>{
+    g.fillStyle=i ? '#b6dbd2' : options.color || '#a7f8ce';
+    g.font=`${i ? 550 : 760} ${Math.floor(c.height*(lines.length===1?.60:i?.18:.33))}px "Malgun Gothic", sans-serif`;
+    g.fillText(line,c.width/2,c.height*(lines.length===1?.51:i?.74:.39),c.width*.93);
+  });
+  const texture=new T.CanvasTexture(c); texture.colorSpace=T.SRGBColorSpace; texture.anisotropy=4;
+  const material=new T.MeshBasicMaterial({map:texture,transparent:!options.background,depthWrite:!!options.background,side:T.DoubleSide});
+  const mesh=new T.Mesh(new T.PlaneGeometry(w,h),material);mesh.position.set(x,y,z);
+  mesh.rotation.set(options.rx||0,options.ry||0,0);scene.add(mesh);
+  return mesh;
+}
+function glow(x,y,z,size,color) {
+  const sprite=new T.Sprite(new T.SpriteMaterial({map:glowMap,color,transparent:true,opacity:.19,blending:T.AdditiveBlending,depthWrite:false}));
+  sprite.position.set(x,y,z);sprite.scale.set(size,size,1);scene.add(sprite);
+}
+function illumination(color,intensity,x,y,z,distance=14) {
+  const light=new T.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);
+}
+function wallLight(x,z,side) {
+  box(.16,.65,.21,x,2.42,z,mat.brass);
+  box(.08,.49,.19,x-side*.11,2.42,z,mat.warm);
+  glow(x-side*.17,2.43,z,1.35,0xffad62);
+}
+function ceiling(x,z,width) {
+  box(width,.054,.075,x,3.86,z,mat.led);
+  glow(x,3.77,z,1.25,0xa4f9cd);
+}
+function elevatorFront(z, towardPlayer) {
+  const reverseDoor=towardPlayer<0;
+  const front=z+towardPlayer*.16;
+  box(2.9,3.24,.21,0,1.62,z,mat.shadow);
+  box(.15,3.10,.28,-1.36,1.54,front,mat.brass);box(.15,3.10,.28,1.36,1.54,front,mat.brass);
+  box(2.88,.13,.28,0,3.08,front,mat.brass);
+  doors = [-1,1].map((sign)=>box(1.28,2.95,.11,sign*.645,1.49,front+towardPlayer*.045,mat.metal));
+  box(.10,2.72,.09,0,1.49,front+towardPlayer*.115,mat.shadow);
+  box(.32,.40,.09,1.74,1.34,front,mat.metal);
+  box(.11,.11,.10,1.74,1.41,front+towardPlayer*.06,mat.led);
+  plaque([`${floor}F`],.95,.3,0,3.37,front+towardPlayer*.04,{background:'#102729',ry:reverseDoor?Math.PI:0});
+  plaque(['엘리베이터'],1.28,.23,1.78,1.04,front+towardPlayer*.06,{ry:reverseDoor?Math.PI:0});
+}
+function lobby() {
+  solid(18,.18,22,0,-.10,1,mat.stone);
+  solid(18,.19,22,0,4.0,1,mat.wall);
+  solid(.3,4,22,-9,2,1,mat.plaster);solid(.3,4,22,9,2,1,mat.plaster);
+  solid(18,4,.3,0,2,-9.8,mat.wall);solid(18,4,.3,0,2,11.9,mat.wall);
+  box(5,.016,16,0,.001,1.9,mat.carpet);
+  for (const x of [-2.51,2.51]) box(.042,.024,16,x,.01,1.9,mat.brass);
+  for (const z of [-7,-1,5,10]) ceiling(0,z,5.6);
+  illumination(0xb2fff0,62,0,3.68,-6);illumination(0xffd7a4,78,-4,3.4,2);illumination(0xa6f8e0,62,5,3.45,4);
+  for(const x of [-8.8,8.8]) for(const z of [-7,-2,3,8]) wallLight(x,z,Math.sign(x));
+  for(const x of [-6.4,6.4]) {
+    box(4.0,3.64,.15,x,1.82,-9.55,mat.panel);
+    for(let i=0;i<20;i++) box(.044,3.64,.10,x-1.92+i*.2,1.82,-9.43,mat.shadow);
+    solid(2.8,.45,1.0,x,.27,-2.0,mat.cloth);
+    box(2.8,.56,.21,x,.65,-2.39,mat.cloth);
+    solid(2.8,.45,1.0,x,.27,2.8,mat.cloth);
+    box(2.8,.56,.21,x,.65,3.19,mat.cloth);
+    solid(1.42,.39,.85,x,.20,.43,mat.panel);
+  }
+  plaque(['ENJOY AI','LEARNING CAMPUS'],4.35,.84,0,3.65,-9.52);
+  plaque(['LOUNGE','1F   휴게실'],3.0,1.0,-5.75,2.24,-9.32);
+  plaque(['CLASSROOMS','3F Basic  ·  4F Associate'],3.48,1.0,5.85,2.24,-9.32);
+  elevatorFront(-9.45,1);
+  plaque(['출입구'],2.5,.52,0,2.85,11.71,{ry:Math.PI});
+  for(const x of [-4.8,4.8]) plant(x,-7.25);
+}
+function plant(x,z) {
+  solid(.57,.55,.57,x,.275,z,mat.metal);
+  const leafMaterial=mat.paint(0x397353);
+  for(let i=0;i<8;i++) {
+    const angle=i*2.399;
+    const stem=box(.037,.85+i*.035,.037,x+Math.cos(angle)*.16,.9+i*.018,z+Math.sin(angle)*.16,leafMaterial);
+    stem.rotation.z=Math.cos(angle)*.44;stem.rotation.x=Math.sin(angle)*.44;
+    const leaf=new T.Mesh(new T.SphereGeometry(1,12,8),leafMaterial);
+    leaf.scale.set(.13,.28,.057);leaf.rotation.set(Math.sin(angle)*1.03,angle,Math.cos(angle)*.72);
+    leaf.position.set(x+Math.cos(angle)*.38,1.25+i*.066,z+Math.sin(angle)*.38);scene.add(leaf);
+  }
+}
+function classroom() {
+  solid(16,.19,21,0,-.105,-.25,mat.carpet);
+  solid(16,.17,21,0,4.02,-.25,mat.wall);
+  solid(.28,4,21,-8,2,-.25,mat.plaster);solid(.28,4,21,8,2,-.25,mat.plaster);
+  solid(16,4,.28,0,2,-10.67,mat.wall);solid(16,4,.28,0,2,10.11,mat.wall);
+  for (const z of [-8,-3,2,7]) {
+    ceiling(-4.4,z,3.5);ceiling(4.4,z,3.5);
+    wallLight(-7.78,z,-1);wallLight(7.78,z,1);
+  }
+  for (const [x,z,color] of [[0,-6,0xc5fff0],[-4,1,0xffdeaf],[4,1,0xd1ffed],[0,7,0xc1f8e9]]) illumination(color,61,x,3.55,z,14);
+  for (const x of [-7.05,7.05]) box(.039,.022,17.1,x,.012,-.36,mat.brass);
+  for (const x of [-6.5,6.5]) {
+    box(1.63,3.62,.24,x,1.81,-10.45,mat.panel);
+    for(let i=0;i<8;i++) box(.04,3.62,.13,x-.7+i*.2,1.81,-10.29,mat.shadow);
+  }
+  // The stage steps stay outside the desk routes.
+  solid(10.9,.14,1.45,0,.07,-9.51,mat.panel);
+  solid(8.65,.13,.52,0,.065,-8.54,mat.panel);
+  box(8.55,.026,.035,0,.122,-8.265,mat.led);
+  box(10.8,.027,.035,0,.13,-8.775,mat.led);
+  box(7.01,3.88,.17,0,2.01,-10.38,mat.shadow);
+  const screen=plaque(['ENJOY AI',`${floors[floor]}  ·  강의 해설 스크린`],6.65,6.65*9/16,0,2.01,-10.27,{background:'#163d3e'});
+  screenMaterial=screen.material;
+  const halfW=3.325, halfH=halfW*9/16;
+  monitorCorners=[[-halfW,2.01+halfH],[halfW,2.01+halfH],[halfW,2.01-halfH],[-halfW,2.01-halfH]].map(([x,y])=>new T.Vector3(x,y,-10.258));
+  box(.43,.20,.39,0,3.68,-5.75,mat.metal);
+  box(.13,.087,.03,0,3.67,-5.955,mat.led);
+  const beamVertices=[-.06,3.68,-5.99,-3.29,.27,-10.23,3.29,.27,-10.23, -.06,3.68,-5.99,3.29,.27,-10.23,3.29,3.99,-10.23, -.06,3.68,-5.99,3.29,3.99,-10.23,-3.29,3.99,-10.23, -.06,3.68,-5.99,-3.29,3.99,-10.23,-3.29,.27,-10.23];
+  const beam=new T.BufferGeometry();beam.setAttribute('position',new T.Float32BufferAttribute(beamVertices,3));
+  scene.add(new T.Mesh(beam,new T.MeshBasicMaterial({color:0xb5fcff,transparent:true,opacity:.023,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})));
+  glow(0,3.65,-5.99,1.45,0xb8fff3);
+  elevatorFront(9.84,-1);
+  plaque([`${floor}F  ${floors[floor]}`],4.0,.55,4.64,2.59,9.65,{ry:Math.PI});
+  const c = document.createElement('canvas'); c.width=c.height=64;
+  const ctx=c.getContext('2d'), gradient=ctx.createRadialGradient(32,32,4,32,32,32);
+  gradient.addColorStop(0,'#020809a8');gradient.addColorStop(1,'#02080900');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
+  const shade=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false});
+  const xs=[-5.1,-1.7,1.7,5.1], zs=[-4.8,-1.05,2.7];
+  for (const [row,z] of zs.entries()) for (const [col,x] of xs.entries()) {
+    const index=row*4+col;
+    const deskShadow=new T.Mesh(new T.PlaneGeometry(2.7,2.64),shade);
+    deskShadow.rotation.x=-Math.PI/2;deskShadow.position.set(x,.006,z+.48);scene.add(deskShadow);
+    obstacle(1.64,.82,.87,x,.41,z);
+    box(1.71,.11,.94,x,.8,z,mat.panel);box(1.49,.30,.061,x,.56,z-.31,mat.shadow);
+    for(const delta of [-.71,.71]) {
+      box(.07,.74,.63,x+delta,.38,z,mat.metal);
+      box(.10,.065,.73,x+delta,.05,z,mat.metal);
+    }
+    const chairZ=z+.99;
+    obstacle(.66,.89,.65,x,.445,chairZ+.035);
+    box(.64,.13,.64,x,.43,chairZ,mat.cloth);box(.65,.53,.13,x,.72,chairZ+.31,mat.cloth);
+    for (const dx of [-.25,.25]) for (const dz of [-.23,.23]) box(.043,.42,.048,x+dx,.21,chairZ+dz,mat.metal);
+    box(.48,.014,.35,x,.864,z+.03,mat.paper);
+    const ordinal=String(index+1).padStart(2,'0');
+    const sheet=plaque([`${floor===3?'B':'A'}-${ordinal}`,'ENJOY AI'],.45,.31,x,.873,z+.03,{rx:-Math.PI/2,background:'#c6e3d7',color:'#073b34'});
+    sheet.userData.index=index; papers.push(sheet);
+    plaque([ordinal],.32,.16,x+.55,.58,z+.475,{background:'#193e3c'});
+    problemDesks.push({x,z,index,title:BANK[floor][index][0]});
+  }
+}
+function cabin() {
+  solid(4.2,.16,4,0,-.09,0,mat.stone);
+  solid(4.2,.17,4,0,3.61,0,mat.wall);
+  solid(.19,3.6,4,-2.08,1.8,0,mat.panel);solid(.19,3.6,4,2.08,1.8,0,mat.panel);
+  solid(4.2,3.6,.19,0,1.8,-1.99,mat.wall);solid(4.2,3.6,.19,0,1.8,1.99,mat.wall);
+  elevatorFront(-1.83,1);
+  box(1.04,.31,.10,1.35,1.17,-1.51,mat.metal);
+  for(let n=0;n<5;n++) box(.085,.085,.05,1.0+n*.177,1.17,-1.45,n===floor-1?mat.led:mat.brass);
+  ceiling(0,0,2.7);ceiling(0,-1.01,2.7);
+  illumination(0xcdfce3,40,0,3.36,-.15,8);
+  box(3,.06,.16,0,.95,1.78,mat.brass);
+}
+function resetScene(mode, x, z, angle=0) {
+  if (scene) {
+    scene.traverse((mesh)=>{
+      if (mesh.geometry && ![...geometry.values()].includes(mesh.geometry)) mesh.geometry.dispose();
+      if (mesh.material && !Object.values(mat).includes(mesh.material)) {
+        if (mesh.material.map && mesh.material.map!==glowMap) mesh.material.map.dispose();
+        mesh.material.dispose();
+      }
+    });
+    world.removeCharacterController(controller);world.free();
+  }
+  room=mode; problemDesks=[]; papers.length=0; monitorCorners=null; screenMaterial=null; nearby=null;
+  scene=new T.Scene();scene.background=new T.Color(0x12282b);scene.fog=new T.FogExp2(0x173033,.027);
+  scene.add(new T.HemisphereLight(0xdaf6ec,0x99a5a0,2.35));
+  world=new R.World({x:0,y:-9.81,z:0});
+  player={x,y:.91,z};
+  body=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(x,player.y,z));
+  const collider=R.ColliderDesc.capsule(.61,.28);collider.setFriction(0);
+  const playerCollider=world.createCollider(collider,body);
+  controller=world.createCharacterController(.027);
+  controller.enableSnapToGround(.19);
+  controller.enableAutostep(.16,.34,false);
+  player.collider=playerCollider;
+  if (room==='lift') cabin(); else if(floor===1) lobby(); else classroom();
+  // Update Rapier's query pipeline before the first input frame.
+  world.step();
+  yaw=angle;pitch=0;setCamera();updateHUD();
+}
+function setCamera() {
+  camera.position.set(player.x,player.y+.72,player.z);
+  camera.rotation.set(pitch,yaw,0,'YXZ');camera.updateMatrixWorld();
+}
+function start() {
+  if (!renderer) return;
+  entered=true;exiting=false;
+  resetScene('floor',0,10.55);
+  $('welcome').hidden=true;$('reticle').hidden=false;$('balance').hidden=false;
+  guide('정면의 엘리베이터로 이동하세요. 가까이에서 E를 누르면 탑승합니다.');
+}
+function enterLift() {
+  stopVideo();
+  resetScene('lift',0,1.04);
+  openLift();
+}
+function openLift() {
+  openDialog('ELEVATOR','이동할 층을 선택하세요',`<div class="liftList">${[1,2,3,4,5].map(n=>`<button class="liftRow" data-floor="${n}" ${available.has(n)?'':'disabled'} aria-current="${n===floor}"><b>${n}F</b><span>${floors[n]}</span><small>${n===floor?'현재 층':available.has(n)?'이동':'준비 중'}</small></button>`).join('')}</div>`);
+  for(const btn of $('dialogBody').querySelectorAll('[data-floor]')) btn.onclick=()=>{
+    floor=Number(btn.dataset.floor);
+    resetScene('lift',0,1.04);
+    modal.close();
+    guide(`${floor}층에 도착했습니다. 정면 문에 다가가 E를 눌러 내리세요.`);
+    doors.forEach((door,i)=>door.position.x=(i?1:-1)*1.25);
+    nearby=null; player.arrived=true;
+  };
+}
+function leaveLift() {
+  if (floor===1) {
+    resetScene('floor',0,-7.7,Math.PI);
+    guide(exiting?'정면 출입구까지 걸어가 E를 누르세요.':'1층 로비입니다. 엘리베이터로 돌아가 다른 층을 선택할 수 있어요.');
+  } else {
+    resetScene('floor',0,8.22);
+    guide(`${floors[floor]} 교실입니다. 문제지가 있는 책상에 다가가 R을 누르세요.`);
+  }
+}
+function leaveBuilding() {
+  stopVideo(); entered=false; exiting=false; keys.clear();
+  resetScene('floor',-2.4,8.9,-.16);
+  $('welcome').hidden=false;$('reticle').hidden=true;$('balance').hidden=true;$('prompt').hidden=true;
+  guide('');toast('학습관에서 나왔습니다.');
+}
+function navigationHint() {
+  const liftZ=9.3;
+  const bearing=Math.atan2(-player.x,liftZ-player.z);
+  const facing=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));
+  const angle=Math.atan2(Math.sin(bearing-facing),Math.cos(bearing-facing));
+  if(Math.abs(angle)<.35) return '↑ 정면';
+  if(Math.abs(angle)>2.68) return '↓ 뒤쪽';
+  return angle<0?'→ 오른쪽':'← 왼쪽';
+}
+function actionAtPlayer() {
+  if (!entered) return;
+  let action=null;
+  if(room==='lift') {
+    action=player.arrived && player.z<.45 ? ['E','엘리베이터 내리기',leaveLift] : ['E','층 버튼 열기',openLift];
+  } else if(floor===1) {
+    if(player.z < -7.18 && Math.abs(player.x)<2.25) action=['E','엘리베이터 타기',enterLift];
+    else if(player.z>10.26 && Math.abs(player.x)<2.5) action=['E','건물 나가기',leaveBuilding];
+  } else {
+    if(player.z>7.45 && Math.abs(player.x)<2.25) action=['E','엘리베이터 타기',enterLift];
+    else {
+      let best=2.23, closest;
+      for(const desk of problemDesks) {
+        const distance=Math.hypot(player.x-desk.x,player.z-desk.z);
+        if(distance<best) {best=distance;closest=desk;}
+      }
+      if(closest) action=['R',`${codeFor(floor,closest.index)} · ${closest.title}`,()=>selectProblem(closest.index)];
+    }
+    if(exiting) guide(`${navigationHint()} 엘리베이터로 가서 1층을 선택하세요.`);
+  }
+  const button=$('prompt');
+  const caption=action?`${action[0]}  ${action[1]}`:'';
+  if(button.textContent!==caption) button.textContent=caption;
+  button.hidden=!action || modal.open;
+  nearby=action;
+}
+function codeFor(level,index) {return `${level===3?'B':'A'}-${String(index+1).padStart(2,'0')}`;}
+function selectProblem(index) {
+  const code=codeFor(floor,index);
+  selected={floor,index,code,title:BANK[floor][index][0]};
+  if(wallet.owned.includes(code)) {openQuiz();return;}
+  openDialog(`${floors[floor]} · ${code}`,selected.title,`<p>이 책상의 문제지를 열면 객관식 3문항을 풀 수 있어요.</p><div class="creditBox"><strong>1 체험 크레딧</strong><br><small>보유 ${wallet.credits} 크레딧 · 실결제 없음</small></div><div class="actions"><button class="primary" id="purchase" ${wallet.credits<1?'disabled':''}>문제 구입하기</button></div>`);
+  $('purchase').onclick=()=>{
+    if(wallet.credits<1 || wallet.owned.includes(code)) return;
+    wallet={credits:wallet.credits-1,owned:[...wallet.owned,code]};
+    try{localStorage.setItem('enjoy-ai-wallet-v1',JSON.stringify(wallet));}catch{ /* Keep the current session usable. */ }
+    updateHUD();openQuiz();
+  };
+}
+function openQuiz() {
+  const bank=BANK[selected.floor];
+  const questions=[0,4,8].map((offset,i)=>{
+    const entry=bank[(selected.index+offset)%bank.length];
+    const position=(selected.index+i+1)%4;
+    const choices=entry.slice(3);choices.splice(position,0,entry[2]);
+    return {text:entry[1],answer:entry[2],position,choices};
+  });
+  const form=questions.map((question,index)=>`<fieldset class="question"><legend>${index+1}. ${question.text} <span class="srOnly">필수</span></legend>${question.choices.map((choice,n)=>`<label><input type="radio" name="q${index}" value="${n}" required> <span>${choice.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span></label>`).join('')}</fieldset>`).join('');
+  openDialog(`${floors[selected.floor]} · ${selected.code}`,selected.title,`<p>각 문항의 답을 하나씩 선택하세요. 제출하면 바로 채점됩니다.</p><form id="quiz"><div class="quizGrid">${form}</div><div class="actions"><button class="primary" type="submit">제출</button></div></form>`);
+  $('quiz').onsubmit=(event)=>{
+    event.preventDefault();
+    const values=new FormData(event.currentTarget);
+    const correct=questions.map((question,index)=>Number(values.get(`q${index}`))===question.position);
+    result={...selected,questions,correct,score:correct.filter(Boolean).length};
+    showResult();
+  };
+}
+function grade() {
+  return `<div class="score"><strong>${result.score} / ${result.questions.length}</strong> 정답 · ${result.code}</div><details class="review"><summary>문항별 채점 보기</summary><ol>${result.questions.map((q,i)=>`<li>${result.correct[i]?'정답':'오답'} · ${q.text} <br>정답 ${q.answer.replaceAll('&','&amp;').replaceAll('<','&lt;')}</li>`).join('')}</ol></details>`;
+}
+function showResult() {
+  openDialog('RESULT','제출이 완료되었습니다',`${grade()}<p>결과를 받을 이메일 주소를 입력할까요?</p><div class="actions"><button id="emailYes" class="primary">메일로 받기</button><button id="emailNo">건너뛰기</button></div>`);
+  $('emailYes').onclick=()=>{
+    openDialog('RESULT','결과를 받을 이메일',`<p>확인하면 기기의 메일 앱에서 결과 초안이 열립니다. 메일 앱에서 보내기를 눌러 주세요.</p><form id="emailForm"><label for="email">이메일 주소</label><input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required maxlength="254"><div class="actions"><button type="submit" class="primary">확인</button><button type="button" id="emailBack">이전</button></div></form>`);
+    $('email').focus();
+    $('emailBack').onclick=showResult;
+    $('emailForm').onsubmit=(event)=>{
+      event.preventDefault();
+      const address=$('email').value.trim();
+      const subject=encodeURIComponent(`[EnJoy AI] ${result.code} 학습 결과`);
+      const body=encodeURIComponent(`${result.title}\r\n${result.score}/${result.questions.length} 정답\r\n\r\n${result.questions.map((q,i)=>`${i+1}. ${q.text} ${result.correct[i]?'정답':'오답'} (정답: ${q.answer})`).join('\r\n')}`);
+      const draft=`mailto:${encodeURIComponent(address).replace('%40','@')}?subject=${subject}&body=${body}`;
+      const link=document.createElement('a');link.href=draft;link.click();
+      showNext(draft);
+    };
+  };
+  $('emailNo').onclick=()=>showNext();
+}
+function showNext(draft) {
+  openDialog('RESULT','다음 활동을 선택하세요',`${grade()}<div class="actions"><button class="primary" id="explanation">강의해설 보기</button><button id="another">다른 문제 선택</button><button id="exit">건물 나가기</button>${draft?'<a id="draft" class="button ghost">메일 초안 다시 열기</a>':''}</div>`);
+  if(draft) $('draft').href=draft;
+  $('explanation').onclick=()=>{modal.close();startVideo(SAMPLE_VIDEOS[result.floor][result.index]);};
+  $('another').onclick=()=>{modal.close();guide('다른 책상에 다가가 R을 눌러 문제를 선택하세요.');};
+  $('exit').onclick=()=>{modal.close();stopVideo();exiting=true;guide('입장했던 교실 뒤편의 엘리베이터로 이동하세요.');};
+}
+function youtubeCommand(func,args=[]) {
+  if (!video?.frame) return;
+  if (video.ready) {video.api[func](...args);return;}
+  video.frame.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),'https://www.youtube-nocookie.com');
+}
+function loadYouTubeAPI() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  youtubeAPI ??= new Promise((resolve)=>{
+    window.onYouTubeIframeAPIReady=()=>resolve(window.YT);
+    const script=document.createElement('script');
+    script.src='https://www.youtube.com/iframe_api';
+    script.onerror=()=>resolve(null);
+    document.head.append(script);
+  });
+  return youtubeAPI;
+}
+function makePlayer() {
+  const current=video;
+  const frame=document.createElement('iframe');
+  frame.title='EnJoy AI 관련 YouTube 강의';
+  frame.allow='autoplay; encrypted-media; picture-in-picture';
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.tabIndex=-1;
+  const params=new URLSearchParams({autoplay:'1',mute:video.muted?'1':'0',playsinline:'1',enablejsapi:'1',controls:'0',rel:'0'});
+  if (location.protocol==='https:' || location.protocol==='http:') params.set('origin',location.origin);
+  frame.src=`https://www.youtube-nocookie.com/embed/${video.id}?${params}`;
+  frame.addEventListener('load',()=>frame.contentWindow?.postMessage(JSON.stringify({event:'listening',id:'enjoy-room-player'}),'https://www.youtube-nocookie.com'));
+  $('projection').replaceChildren(frame);current.frame=frame;current.ready=false;
+  loadYouTubeAPI().then((YT)=>{
+    if(!YT || video!==current || current.frame!==frame) return;
+    current.api=new YT.Player(frame,{events:{
+      onReady(event) {
+        if(video!==current || current.frame!==frame) return;
+        current.ready=true;
+        if(current.muted) event.target.mute();else event.target.unMute();
+        event.target.playVideo();
+      },
+      onError() {
+        if(video===current && current.frame===frame) guide('스크린 재생이 제한된 영상입니다. YouTube에서 열어 보세요.');
+      },
+    }});
+  });
+}
+function startVideo(id) {
+  stopVideo();
+  video={id,muted:true,frame:null};
+  // Face the classroom screen without changing the learner's physical position.
+  yaw=Math.atan2(player.x,player.z+10.27);pitch=0;setCamera();
+  $('videoControls').hidden=false;$('videoSound').textContent='소리 켜기';$('videoSound').setAttribute('aria-pressed','false');
+  $('videoExternal').href=`https://www.youtube.com/watch?v=${video.id}`;
+  guide(location.protocol==='file:'?'강의 영상을 불러옵니다. 스크린 재생이 제한되면 YouTube에서 열 수 있어요.':'앞의 스크린에서 관련 공개 강의를 재생합니다.');
+  if(screenMaterial) screenMaterial.color.setHex(0x172b2d);
+  makePlayer();
+}
+function stopVideo() {
+  clearPlayer();video=null;$('videoControls').hidden=true;
+  if(screenMaterial) screenMaterial.color.setHex(0xffffff);
+}
+function clearPlayer() {
+  if (video) {
+    video.api?.destroy();
+    video.api=null;video.frame=null;video.ready=false;
+  }
+  $('projection').replaceChildren();$('projection').hidden=true;
+}
+$('videoPlay').onclick=()=>{if(video?.frame) youtubeCommand('playVideo');else if(video) makePlayer();};
+$('videoStop').onclick=clearPlayer;
+$('videoSound').onclick=()=>{
+  if(!video) return;
+  video.muted=!video.muted;youtubeCommand(video.muted?'mute':'unMute');
+  $('videoSound').textContent=video.muted?'소리 켜기':'소리 끄기';$('videoSound').setAttribute('aria-pressed',String(!video.muted));
+};
+function positionPlayer() {
+  if(!video?.frame || !monitorCorners) return;
+  const w=innerWidth,h=innerHeight;
+  const inView=monitorCorners.every(corner=>corner.clone().applyMatrix4(camera.matrixWorldInverse).z<-.1);
+  if(!inView) {$('projection').hidden=true;return;}
+  const points=monitorCorners.map((corner)=>{
+    const p=corner.clone().project(camera);
+    return {x:(p.x+1)*w/2,y:(1-p.y)*h/2};
+  });
+  if(points.every(p=>p.x<0)||points.every(p=>p.x>w)||points.every(p=>p.y<0)||points.every(p=>p.y>h)) {
+    $('projection').hidden=true;return;
+  }
+  // Project the 16:9 DOM player onto the four corners of the 3D screen.
+  const [a,b,c,d]=points;
+  const dx1=b.x-c.x, dx2=d.x-c.x, dx3=a.x-b.x+c.x-d.x;
+  const dy1=b.y-c.y, dy2=d.y-c.y, dy3=a.y-b.y+c.y-d.y;
+  const determinant=dx1*dy2-dx2*dy1;
+  if(Math.abs(determinant)<.001) {$('projection').hidden=true;return;}
+  const g=(dx3*dy2-dx2*dy3)/determinant, k=(dx1*dy3-dx3*dy1)/determinant;
+  const transform=[(b.x-a.x+g*b.x)/640,(b.y-a.y+g*b.y)/640,0,g/640,(d.x-a.x+k*d.x)/360,(d.y-a.y+k*d.y)/360,0,k/360,0,0,1,0,a.x,a.y,0,1];
+  video.frame.style.transform=`matrix3d(${transform.join(',')})`;
+  $('projection').hidden=false;
+}
+function move(dt) {
+  const forward=Number(keys.has('KeyW'))-Number(keys.has('KeyS'));
+  const sideways=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
+  const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?5.7:3.25;
+  const length=Math.hypot(forward,sideways)||1;
+  const direction={x:(Math.cos(yaw)*sideways-Math.sin(yaw)*forward)*speed*dt/length,y:-3.8*dt,z:(-Math.sin(yaw)*sideways-Math.cos(yaw)*forward)*speed*dt/length};
+  controller.computeColliderMovement(player.collider,direction);
+  const movement=controller.computedMovement();
+  player.x+=movement.x;player.y+=movement.y;player.z+=movement.z;
+  body.setNextKinematicTranslation({x:player.x,y:player.y,z:player.z});
+  world.timestep=dt;world.step();setCamera();
+}
+const movementKeys=['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'];
+window.addEventListener('keydown',(event)=>{
+  if (!entered || modal.open || event.ctrlKey || event.altKey || event.metaKey) return;
+  if(movementKeys.includes(event.code)) {event.preventDefault();keys.add(event.code);}
+  if(!event.repeat && nearby && event.code===`Key${nearby[0]}`) {event.preventDefault();nearby[2]();}
+});
+window.addEventListener('keyup',(event)=>keys.delete(event.code));
+window.addEventListener('blur',()=>keys.clear());
+document.addEventListener('visibilitychange',()=>{if(document.hidden) keys.clear();});
+$('prompt').onclick=()=>nearby?.[2]();
+for(const button of document.querySelectorAll('.touchKeys button')) {
+  const key=button.dataset.key;
+  button.onpointerdown=(event)=>{event.preventDefault();button.setPointerCapture(event.pointerId);keys.add(key);};
+  button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>keys.delete(key);
+}
+let drag;
+stage.addEventListener('pointerdown',(event)=>{
+  if(!entered || modal.open || event.button!==0 || drag) return;
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,travel:0};stage.setPointerCapture(event.pointerId);
+});
+stage.addEventListener('pointermove',(event)=>{
+  if(!drag || drag.id!==event.pointerId) return;
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  yaw-=dx*.0042;pitch=Math.max(-1.31,Math.min(1.31,pitch-dy*.0035));
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,travel:drag.travel+Math.abs(dx)+Math.abs(dy)};
+  setCamera();
+});
+stage.addEventListener('pointerup',(event)=>{
+  if(!drag || drag.id!==event.pointerId) return;
+  if(drag.travel<5 && papers.length) {
+    const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(2*event.clientX/innerWidth-1,1-2*event.clientY/innerHeight),camera);
+    const hit=ray.intersectObjects(papers)[0];
+    const desk=hit && problemDesks[hit.object.userData.index];
+    if(desk && Math.hypot(player.x-desk.x,player.z-desk.z)<2.23) selectProblem(desk.index);
+  }
+  drag=null;
+});
+stage.addEventListener('lostpointercapture',()=>drag=null);
+
+function resize() {
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+}
+function frame(time) {
+  const elapsed=Math.min((time-lastFrame)/1000||1/60,.16);lastFrame=time;
+  if(entered && !modal.open && keys.size) {
+    const steps=Math.ceil(elapsed/.0334);
+    for(let i=0;i<steps;i++) move(elapsed/steps);
+  }
+  actionAtPlayer();positionPlayer();
+  renderer.render(scene,camera);
+}
+async function initializeRenderer() {
+  if(query.get('renderer')!=='webgl' && navigator.gpu) {
+    try {
+      if(await navigator.gpu.requestAdapter()) {
+        T=await import(THREE_CDN+'three.webgpu.js');
+        const gpu=new T.WebGPURenderer({antialias:true,alpha:false});
+        await gpu.init();
+        if(gpu.backend.isWebGPUBackend) {renderName='WebGPU';return gpu;}
+        gpu.dispose();
+      }
+    } catch { /* Use a separate WebGL canvas if WebGPU initialization fails. */ }
+  }
+  T=await import(THREE_CDN+'three.module.js');
+  renderName='WebGL';
+  return new T.WebGLRenderer({antialias:true,alpha:false});
+}
+async function init() {
+  try {
+    const physics=import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs');
+    const [activeRenderer, rapier]=await Promise.all([initializeRenderer(),physics]);
+    R=rapier.default;await R.init();renderer=activeRenderer;
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=T.SRGBColorSpace;
+    renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+    stage.append(renderer.domElement);camera=new T.PerspectiveCamera(57,1,.08,80);
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const ctx=c.getContext('2d'),gradient=ctx.createRadialGradient(64,64,0,64,64,64);
+    gradient.addColorStop(0,'#fff');gradient.addColorStop(.30,'#ffffff74');gradient.addColorStop(1,'#ffffff00');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);glowMap=new T.CanvasTexture(c);
+    mat=palette();resetScene('floor',-2.4,8.9,-.16);resize();
+    window.addEventListener('resize',resize);
+    $('renderer').textContent=`${renderName} · Rapier`;
+    $('enter').disabled=false;$('loading').textContent='';$('enter').onclick=start;
+    renderer.setAnimationLoop(frame);
+  } catch (error) {
+    $('renderer').textContent='3D 초기화 실패';
+    $('loading').textContent='3D 학습관을 열 수 없습니다. 인터넷 연결과 브라우저의 그래픽 가속을 확인한 뒤 새로고침하세요.';
+    console.error('EnJoy AI 초기화 실패',error);
+  }
+}
+updateHUD();
+init();
+</script>
+</body>
+</html>
